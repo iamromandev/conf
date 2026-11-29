@@ -35,10 +35,10 @@ Output:
 - **Acceptance criteria**: the spec's, as written, with their requirement IDs; without a spec, observable checks that show the change works
 - **Architecture**: the components touched or added and how they interact
 - **Interfaces & data models**: signatures, schemas, API shapes and migrations, decided before the steps
-- **Test strategy**: for each acceptance criterion and NFR, the test level (unit, integration or end-to-end) and how it runs
+- **Test strategy**: for each acceptance criterion and NFR, the lowest test level that proves it (unit where logic alone shows it, integration only for a real boundary such as the database, HTTP or the filesystem, end-to-end only for a user-visible flow) and how it runs; follow the project's existing test setup, and don't add a level it doesn't have
 - **Rollout & rollback**: flags, migration order and how to undo the change
 - **Phases** (only when split): each phase's name and the steps it covers
-- **Steps**: numbered; for each, the files touched, what changes, and how to verify it
+- **Steps**: numbered; for each, the files touched, what changes, the tests it needs, and how to verify it
 - **Tests**: files to add or update
 - **Risks & assumptions**
 

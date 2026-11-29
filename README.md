@@ -23,7 +23,7 @@ Subagents, skills and a CLAUDE.md section that give Claude Code a consistent wor
 | `blueprint` | Plans a change step by step, with architecture, interfaces and data models, a test strategy per criterion, rollout and rollback, acceptance criteria and phases, for `smith` to build. Run it as `/blueprint`; it asks where to save it and suggests asking `smith` next |
 | `inspect` | Systematic debugging: reproduce, find the root cause with evidence, then fix with a failing test first |
 | `report` | Explains what a change did and how it solves the feature or bug, or any task, feature or function and how it got there, from evidence: test runs, reports, git history. Runs only when you ask, as `/report` or in words; Claude suggests it after a change. Saves to `report.md` only when you ask |
-| `tdd` | Test-driven development: red, green, refactor, at the unit, integration or end-to-end level the plan's test strategy names |
+| `tdd` | Test-driven development: red, green, refactor, one cycle per plan step, at the unit, integration or end-to-end level the plan's test strategy names |
 | `land` | Commits, pushes, opens a PR or merges when you ask, up to the stage you name, following the branch, commit, PR and merge rules, which take precedence over Claude Code's defaults where they conflict |
 
 ### `CLAUDE.md`
@@ -43,7 +43,7 @@ before saying "done"       → run the tests or checks and read their output
 git, only when you ask     → land: branch → commit → PR → merge (+ cleanup, issue to Done)
 ```
 
-- `smith` and `inspect` write code test-first with `tdd`: a failing test, then the code that makes it pass. They run only the tests that cover the change, then lint and typecheck at the end, and never the full suite, which `land` runs only when you ask. Specs and plans don't ask for a full-suite run either, and each test command is kept under about 2.5 minutes, since a longer one is moved to the background and has to be waited for. Small, obvious changes skip it, along with the rest of the workflow.
+- `smith` and `inspect` write code test-first with `tdd`: a plan step's failing tests, run once, then the code that makes them pass. They run only the tests that cover the change, then lint and typecheck at the end, and never the full suite, which `land` runs only when you ask. Specs and plans don't ask for a full-suite run either, and each test command is kept under about 2.5 minutes, since a longer one is moved to the background and has to be waited for. Small, obvious changes skip it, along with the rest of the workflow.
 - Mechanical changes skip the plan steps and `critic` however many files they touch: renames with every reference updated, config values, doc edits and rewording that keeps the meaning, as long as they don't touch logic, security, auth or data. Claude updates the tests that cover them first, if any, makes the change and runs the tests. A review costs a subagent re-reading the files from scratch, which is rarely worth it for a change with no logic in it.
 - Claude runs no step you didn't ask for. After each one it suggests the next: `/scope` suggests `/spec`, `/spec` suggests `/blueprint`, and `/blueprint` suggests asking `smith` to build it, then `critic` to review. After `smith`, `critic` or `inspect` it also suggests `/report`.
 - The `scope`, `spec` and `blueprint` skills run in the main conversation, so Claude asks you questions that would change the scope or plan as they come up.
