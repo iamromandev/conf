@@ -303,8 +303,12 @@ has agents/critic.md 'Pick the verdict from the findings'; has agents/critic.md 
 
 missing=""
 for f in skills/tdd/SKILL.md agents/smith.md; do has "$f" 'lint and typecheck (for a compiled language, the build)'; done
-for f in agents/smith.md agents/critic.md; do has "$f" 'after 2 minutes'; has "$f" '`timeout: 600000`'; done
-[ -z "$missing" ] && ok "Q28 tdd and smith finish with lint and typecheck, and smith and critic give long commands a 10-minute timeout" || bad Q28 "$missing"
+for f in agents/smith.md agents/critic.md; do
+  has "$f" 'after about 3 minutes'; has "$f" '`timeout: 180000`'; has "$f" "don't start a second copy"
+  has "$f" 'ends within 100 seconds'
+  grep -qF 'timeout: 600000' "$PKG/$f" && missing="$missing [$f still has timeout: 600000]"
+done
+[ -z "$missing" ] && ok "Q28 tdd and smith finish with lint and typecheck, and smith and critic keep commands under the 3-minute cutoff and wait once" || bad Q28 "$missing"
 
 missing=""
 has skills/land/SKILL.md 'full test suite only when the user asks for it'
@@ -319,6 +323,19 @@ missing=""
 has agents/smith.md 'in a separate Bash call, never chained with the edit'; has agents/smith.md 'in parallel'
 has agents/smith.md 'reuse them for the whole run'; has agents/smith.md 'send only the changed lines'; has agents/smith.md 'Keep the report short'
 [ -z "$missing" ] && ok "Q30 smith finds its commands once, edits with Edit and tests in a separate call, makes independent calls in parallel and keeps its report short" || bad Q30 "$missing"
+
+missing=""
+for f in skills/tdd/SKILL.md agents/smith.md agents/critic.md; do has "$f" 'with no file, directory or name filter'; done
+has agents/smith.md 'left it to `land`'
+has skills/blueprint/SKILL.md 'needs the full suite'; has skills/spec/SKILL.md 'needs the full suite'
+has CLAUDE.md "don't ask for a full-suite run"
+has agents/critic.md 'except one that only the full suite can check'
+[ -z "$missing" ] && ok "Q31 the full suite is defined, smith skips a request for it, and blueprint, spec and CLAUDE.md don't ask for it" || bad Q31 "$missing"
+
+missing=""
+for f in skills/tdd/SKILL.md agents/smith.md; do has "$f" 're-run a passing test only when code it covers has changed'; has "$f" 'run the test files you touched once'; done
+has agents/smith.md 'Read, Grep and Glob'
+[ -z "$missing" ] && ok "Q32 tdd and smith limit test re-runs to one final run of the touched test files, and smith reads and searches with Read, Grep and Glob" || bad Q32 "$missing"
 
 missing=""
 # CLAUDE.md names each agent's ceiling, one step above its frontmatter model and effort, and its example override stays within it
@@ -344,7 +361,7 @@ for t in '**Problem**' '**Changes**' '**How it solves it**' '**Verification**' '
 [ "$(wc -l < "$s" 2>/dev/null | tr -d ' ')" -le 60 ] 2>/dev/null && [ -f "$s" ] || missing="$missing [report: missing or over 60 lines]"
 nt=$(grep '^- Non-trivial change' "$PKG/CLAUDE.md")
 for t in '`/report`' 'only when I ask' '`smith`' '`critic`' '`inspect`'; do printf '%s\n' "$nt" | grep -qF -- "$t" || missing="$missing [Non-trivial line: $t]"; done
-[ "$(wc -l < "$PKG/CLAUDE.md" | tr -d ' ')" = 12 ] || missing="$missing [CLAUDE.md is not 12 lines]"
+[ "$(wc -l < "$PKG/CLAUDE.md" | tr -d ' ')" = 13 ] || missing="$missing [CLAUDE.md is not 13 lines]"
 grep -q '^| `report` |' "$PKG/README.md" || missing="$missing [README: report row]"
 grep -q '^after a change.*/report' "$PKG/README.md" || missing="$missing [README: Workflow line for /report]"
 grep -A3 '^`tests/regress.sh` runs' "$PKG/README.md" | grep -qF 'report' || missing="$missing [README Tests: report]"

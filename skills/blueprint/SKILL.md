@@ -24,6 +24,7 @@ Rules:
 - Write it for someone who hasn't seen this conversation, since `smith` gets only the plan: include the decisions made and why.
 - Be concrete: real file paths, function names, and the shape of each change. No vague steps like "update the logic".
 - Keep steps small and ordered so each one can be built and verified on its own.
+- Don't write an acceptance criterion, test strategy row, step or verification that needs the full suite (a test command with no file, directory or name filter, such as a bare `pytest` or `make test`): `smith` and `critic` never run it, and `land` does only when the user asks. Name the test files or directories that cover each step. When the spec has a criterion like "existing tests still pass", carry it as "the tests covering the touched code pass" and put the full-suite command under Rollout & rollback for `land`.
 - Split the plan into phases when it's too big for one `smith` run (roughly more than 8 steps, or parts that can be built and reviewed on their own). Each phase must leave the code building and the tests passing.
 - If the project has no test setup (no test framework or test command), say so and ask the user whether to add one as the first step, naming the framework you'd pick, or go without tests (AskUserQuestion when it's available). Record the answer in Test strategy: the setup step, or "no test setup" with how each acceptance criterion is checked instead (a build, lint or manual run).
 - Call out risks: breaking changes, migrations, security, performance, anything irreversible.
