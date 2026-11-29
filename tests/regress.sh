@@ -333,9 +333,24 @@ has agents/critic.md 'except one that only the full suite can check'
 [ -z "$missing" ] && ok "Q31 the full suite is defined, smith skips a request for it, and blueprint, spec and CLAUDE.md don't ask for it" || bad Q31 "$missing"
 
 missing=""
-for f in skills/tdd/SKILL.md agents/smith.md; do has "$f" 're-run a passing test only when code it covers has changed'; has "$f" 'run the test files you touched once'; done
+for f in skills/tdd/SKILL.md agents/smith.md; do has "$f" 're-run a passing test only when code it covers has changed'; has "$f" 'have not passed since their tests or the code they cover last changed'; has "$f" 'skip this run when there are none'; done
 has agents/smith.md 'Read, Grep and Glob'
-[ -z "$missing" ] && ok "Q32 tdd and smith limit test re-runs to one final run of the touched test files, and smith reads and searches with Read, Grep and Glob" || bad Q32 "$missing"
+[ -z "$missing" ] && ok "Q32 tdd and smith limit test re-runs, run at the end only the test files that have not passed since their last change, and smith reads and searches with Read, Grep and Glob" || bad Q32 "$missing"
+
+missing=""
+has skills/tdd/SKILL.md 'One cycle covers one plan step'; has skills/tdd/SKILL.md 'write all the tests the step needs'; has skills/tdd/SKILL.md 'already passes proves nothing'
+grep -qF 'write one small test' "$PKG/skills/tdd/SKILL.md" && missing="$missing [skills/tdd/SKILL.md still has write one small test]"
+has agents/smith.md 'Work one plan step at a time'; has agents/smith.md "Don't run after each single test or edit"
+grep -qF 'then run the narrowest test that covers it' "$PKG/agents/smith.md" && missing="$missing [agents/smith.md still has then run the narrowest test that covers it]"
+for f in skills/tdd/SKILL.md agents/smith.md agents/critic.md; do has "$f" 'a filter that covers the whole test tree'; done
+has skills/blueprint/SKILL.md 'the lowest test level that proves it'; has skills/blueprint/SKILL.md 'the tests it needs'
+has README.md 'one cycle per plan step'
+has skills/tdd/SKILL.md 'fix a wrong-reason failure and run again'; has skills/tdd/SKILL.md 'one review finding or one bug'
+has agents/smith.md 'Treat each finding as one cycle'
+grep -qF 'run the test files that cover the fixed code' "$PKG/agents/smith.md" && missing="$missing [agents/smith.md still has run the test files that cover the fixed code]"
+for f in skills/tdd/SKILL.md agents/smith.md agents/critic.md; do has "$f" 'when a narrower one would cover the change'; done
+has skills/tdd/SKILL.md "each test in a step's batch"; has skills/tdd/SKILL.md 'one extra run for the whole step'
+[ -z "$missing" ] && ok "Q33 tdd and smith batch the red and green runs per plan step, a filter covering the whole test tree counts as the full suite, and blueprint picks the lowest test level" || bad Q33 "$missing"
 
 missing=""
 # CLAUDE.md names each agent's ceiling, one step above its frontmatter model and effort, and its example override stays within it
