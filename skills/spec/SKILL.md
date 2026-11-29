@@ -20,6 +20,7 @@ Rules:
 - Number functional requirements R1, R2… and non-functional ones NFR1, NFR2…. Each NFR covers whichever of performance, security, reliability, accessibility and compatibility apply, with a measurable target and how to verify it.
 - Each acceptance criterion names the requirement IDs it proves, and every requirement has at least one criterion.
 - Every requirement must be testable. If you can't say how it would be verified, rewrite it.
+- Don't write a requirement, NFR or acceptance criterion that needs the full suite to verify, such as "all existing tests pass": `smith` and `critic` run only the tests that cover the change. Say what must keep working, so the tests that cover it can show it.
 - State what is out of scope; it is as useful as what is in.
 - Prefer concrete examples (inputs and outputs, user flows) over abstract descriptions.
 - Don't invent requirements the request doesn't imply; mark anything speculative as optional or as an open question.
